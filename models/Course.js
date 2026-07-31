@@ -31,7 +31,7 @@ const CourseSchema = new mongoose.Schema({
   },
   displayOnHomepage: {
     type: Boolean,
-    default: false,
+    default: true,
   },
 }, { timestamps: true });
 
