@@ -5,13 +5,14 @@ const Course = require('../models/Course');
 // @route   POST /api/courses
 // @access  Private/Admin
 const createCourse = asyncHandler(async (req, res) => {
-  const { title, description, thumbnail, displayOnHomepage } = req.body;
+  const { title, description, thumbnail, bannerImage, displayOnHomepage } = req.body;
 
   const course = new Course({
     title,
     description,
     teacher: req.user._id,
     thumbnail,
+    bannerImage,
     displayOnHomepage,
   });
 
@@ -39,7 +40,7 @@ const getHomepageCourses = asyncHandler(async (req, res) => {
 // @route   GET /api/courses/:id
 // @access  Public
 const getCourseById = asyncHandler(async (req, res) => {
-  const course = await Course.findById(req.params.id).populate('materials quizzes students');
+  const course = await Course.findById(req.params.id).populate('materials quizzes students modules');
 
   if (course) {
     res.json(course);
@@ -53,13 +54,14 @@ const getCourseById = asyncHandler(async (req, res) => {
 // @route   PUT /api/courses/:id
 // @access  Private/Admin
 const updateCourse = asyncHandler(async (req, res) => {
-  const { title, description, thumbnail, displayOnHomepage } = req.body;
+  const { title, description, thumbnail, bannerImage, displayOnHomepage } = req.body;
   const course = await Course.findById(req.params.id);
 
   if (course) {
     course.title = title || course.title;
     course.description = description || course.description;
-    course.thumbnail = thumbnail || course.thumbnail;
+    course.thumbnail = thumbnail !== undefined ? thumbnail : course.thumbnail;
+    course.bannerImage = bannerImage !== undefined ? bannerImage : course.bannerImage;
     course.displayOnHomepage = displayOnHomepage !== undefined ? displayOnHomepage : course.displayOnHomepage;
 
     const updatedCourse = await course.save();

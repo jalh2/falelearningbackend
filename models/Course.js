@@ -26,8 +26,15 @@ const CourseSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Student',
   }],
+  modules: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Module',
+  }],
   thumbnail: {
     type: String, // Base64 encoded image
+  },
+  bannerImage: {
+    type: String, // Base64 encoded image for course cards
   },
   displayOnHomepage: {
     type: Boolean,

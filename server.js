@@ -26,7 +26,9 @@ app.get('/', (req, res) => {
 
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/students', require('./routes/studentRoutes'));
+app.use('/api/settings', require('./routes/settingRoutes'));
 app.use('/api/courses', require('./routes/courseRoutes'));
+app.use('/api/modules', require('./routes/moduleRoutes'));
 app.use('/api/materials', require('./routes/materialRoutes'));
 app.use('/api/quizzes', require('./routes/quizRoutes'));
 app.use('/api/tracking', require('./routes/trackingRoutes'));

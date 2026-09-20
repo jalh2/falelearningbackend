@@ -1,16 +1,19 @@
 const asyncHandler = require('express-async-handler');
 const Tracking = require('../models/Tracking');
+const Course = require('../models/Course');
 
 // @desc    Start tracking a material
 // @route   POST /api/tracking
 // @access  Private/Student
 const startTracking = asyncHandler(async (req, res) => {
   const { materialId, courseId, action } = req.body;
+  const material = req.body.material || materialId;
+  const course = req.body.course || courseId;
 
   const tracking = new Tracking({
     student: req.student._id,
-    material: materialId,
-    course: courseId,
+    material,
+    course,
     action,
   });
 
@@ -56,4 +59,31 @@ const getAllTracking = asyncHandler(async (req, res) => {
   res.json(tracking);
 });
 
-module.exports = { startTracking, updateTracking, getTrackingByStudent, getAllTracking };
+// @desc    Get progress summary for the logged-in student across enrolled courses
+// @route   GET /api/tracking/progress
+// @access  Private/Student
+const getStudentProgress = asyncHandler(async (req, res) => {
+  const studentId = req.student._id;
+  const courses = await Course.find({ students: studentId });
+
+  const progress = await Promise.all(courses.map(async (course) => {
+    const totalMaterials = course.materials?.length || 0;
+    const completedMaterials = await Tracking.countDocuments({
+      student: studentId,
+      course: course._id,
+      completed: true,
+    });
+
+    return {
+      courseId: course._id.toString(),
+      courseTitle: course.title,
+      totalMaterials,
+      completedMaterials,
+      percentage: totalMaterials > 0 ? Math.round((completedMaterials / totalMaterials) * 100) : 0,
+    };
+  }));
+
+  res.json(progress);
+});
+
+module.exports = { startTracking, updateTracking, getTrackingByStudent, getAllTracking, getStudentProgress };
