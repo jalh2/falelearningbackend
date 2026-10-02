@@ -38,4 +38,34 @@ const getEnrollmentsByCourse = asyncHandler(async (req, res) => {
   res.json(enrollments);
 });
 
-module.exports = { enrollStudent, getEnrollmentsByCourse };
+// @desc    Get courses the logged-in student is enrolled in
+// @route   GET /api/enrollments/mine
+// @access  Private/Student
+const getMyEnrollments = asyncHandler(async (req, res) => {
+  const courses = await Course.find({ students: req.student._id })
+    .select('title description thumbnail bannerImage displayOnHomepage');
+  res.json(courses);
+});
+
+// @desc    Unenroll a student from a course
+// @route   DELETE /api/enrollments/:courseId/:studentId
+// @access  Private/Admin
+const unenrollStudent = asyncHandler(async (req, res) => {
+  const { courseId, studentId } = req.params;
+
+  const enrollment = await Enrollment.findOne({ student: studentId, course: courseId });
+  if (!enrollment) {
+    res.status(404);
+    throw new Error('Enrollment not found');
+  }
+
+  await enrollment.deleteOne();
+
+  // Remove the course from the student's list and the student from the course's list
+  await Student.findByIdAndUpdate(studentId, { $pull: { courses: courseId } });
+  await Course.findByIdAndUpdate(courseId, { $pull: { students: studentId } });
+
+  res.json({ message: 'Student unenrolled from course' });
+});
+
+module.exports = { enrollStudent, getEnrollmentsByCourse, getMyEnrollments, unenrollStudent };

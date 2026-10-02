@@ -9,8 +9,17 @@ const {
   B2_PUBLIC_ENDPOINT,
 } = process.env;
 
+const normalizeEndpoint = (endpoint) => {
+  if (!endpoint) return null;
+  let url = endpoint.trim().replace(/\/$/, '');
+  if (!/^https?:\/\//i.test(url)) {
+    url = `https://${url}`;
+  }
+  return url;
+};
+
 const s3 = new S3Client({
-  endpoint: `https://s3.${B2_BUCKET_REGION || 'us-east-000'}.backblazeb2.com`,
+  endpoint: normalizeEndpoint(B2_PUBLIC_ENDPOINT) || `https://s3.${B2_BUCKET_REGION || 'us-east-000'}.backblazeb2.com`,
   region: B2_BUCKET_REGION || 'us-east-000',
   credentials: {
     accessKeyId: B2_KEY_ID,
@@ -19,7 +28,7 @@ const s3 = new S3Client({
 });
 
 const buildPublicUrl = (key) => {
-  const base = B2_PUBLIC_ENDPOINT?.replace(/\/$/, '') || `https://s3.${B2_BUCKET_REGION || 'us-east-000'}.backblazeb2.com`;
+  const base = normalizeEndpoint(B2_PUBLIC_ENDPOINT) || `https://s3.${B2_BUCKET_REGION || 'us-east-000'}.backblazeb2.com`;
   return `${base}/${B2_BUCKET_NAME}/${key}`;
 };
 
@@ -44,7 +53,7 @@ const uploadFile = async (buffer, originalName, contentType, folder = 'uploads')
 const deleteFile = async (url) => {
   if (!url) return;
   try {
-    const base = B2_PUBLIC_ENDPOINT?.replace(/\/$/, '') || `https://s3.${B2_BUCKET_REGION || 'us-east-000'}.backblazeb2.com`;
+    const base = normalizeEndpoint(B2_PUBLIC_ENDPOINT) || `https://s3.${B2_BUCKET_REGION || 'us-east-000'}.backblazeb2.com`;
     const prefix = `${base}/${B2_BUCKET_NAME}/`;
     if (!url.startsWith(prefix)) return;
     const key = url.substring(prefix.length);

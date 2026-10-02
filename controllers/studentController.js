@@ -14,6 +14,7 @@ const authStudent = asyncHandler(async (req, res) => {
       _id: student._id,
       name: student.name,
       email: student.email,
+      courses: student.courses,
       token: generateToken(student._id),
     });
   } else {
@@ -45,6 +46,7 @@ const registerStudent = asyncHandler(async (req, res) => {
       _id: student._id,
       name: student.name,
       email: student.email,
+      courses: student.courses || [],
       token: generateToken(student._id),
     });
   } else {
