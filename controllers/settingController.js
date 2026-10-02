@@ -1,5 +1,6 @@
 const asyncHandler = require('express-async-handler');
 const Setting = require('../models/Setting');
+const { deleteFile } = require('../utils/b2Storage');
 
 // @desc    Get site settings
 // @route   GET /api/settings
@@ -17,6 +18,9 @@ const updateHeroBackground = asyncHandler(async (req, res) => {
 
   let settings = await Setting.findOne();
   if (settings) {
+    if (heroBackground !== settings.heroBackground) {
+      await deleteFile(settings.heroBackground);
+    }
     settings.heroBackground = heroBackground;
     settings = await settings.save();
   } else {

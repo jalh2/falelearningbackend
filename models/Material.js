@@ -12,7 +12,7 @@ const MaterialSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['video', 'audio', 'pdf', 'text', 'image'],
+    enum: ['video', 'audio', 'pdf', 'text', 'image', 'powerpoint'],
     required: true,
   },
   content: {

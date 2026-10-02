@@ -1,6 +1,7 @@
 const asyncHandler = require('express-async-handler');
 const Material = require('../models/Material');
 const Course = require('../models/Course');
+const { deleteFile } = require('../utils/b2Storage');
 
 // @desc    Add new material
 // @route   POST /api/materials
@@ -64,6 +65,7 @@ const deleteMaterial = asyncHandler(async (req, res) => {
       await course.save();
     }
 
+    await deleteFile(material.content);
     await material.deleteOne();
     res.json({ message: 'Material removed' });
   } else {
