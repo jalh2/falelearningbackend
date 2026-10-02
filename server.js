@@ -10,11 +10,12 @@ connectDB();
 const app = express();
 
 app.use(cors({
-  origin: true,
+  origin: (origin, callback) => callback(null, true),
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'],
   allowedHeaders: '*',
   exposedHeaders: '*',
+  optionsSuccessStatus: 200,
 }));
 
 app.use(express.json({ limit: '50mb' }));
